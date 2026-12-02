@@ -2,10 +2,10 @@
 
 A fun side project to automate assigment solving (a little) 
 
-What it does:
+## What it does:
 - Scrapes assignment data from Google Classroom
 
-## Planned Features
+### Planned Features
 - Argos widget for deadline alerts
 - Solve it and tag the files. It autmatically drafts it for you (LaTex template)
 
