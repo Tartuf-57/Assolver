@@ -7,33 +7,55 @@ import time
 import os
 import sys
 from datetime import datetime
+import argparse
 
-website_assigned = "https://classroom.google.com/a/not-turned-in/all"
+parser = argparse.ArgumentParser()
+parser.add_argument("--login", action="store_true", help="Open Chrome to log in to Google Classroom")
+args = parser.parse_args()
 
 profile_path = os.path.abspath("./chrome_profile")
 options = webdriver.ChromeOptions()
 options.add_argument(f"--user-data-dir={profile_path}")
 options.add_argument("--profile-directory=Default")
-driver = webdriver.Chrome(options=options)
 finished = False
+
+if not args.login:
+    options.add_argument("--headless=new")
+
+driver = webdriver.Chrome(options=options)
 driver.set_page_load_timeout(30)
+
+if args.login:
+    try:
+        driver.get("https://accounts.google.com/")
+        input("Log in to Google Classroom, then press Enter here...")
+    finally:
+        driver.quit()
+    sys.exit(0)
+
+
+website_assigned = "https://classroom.google.com/a/not-turned-in/all"
 driver.get(website_assigned)
-time.sleep(4)
+time.sleep(8)
 
 count = 0
 try:
     logs = open("./log.txt","a+", encoding="utf-8")
     data = open("./data.txt","w+", encoding="utf-8")
 except Exception as e:
-    print(f"Fatal Error | {type(e).__name__} : {e}")
-    sys.exit(0)
+    print(f"Fatal Error | {type(e).__name__}: {e}")
+    driver.quit()
+    sys.exit(1)
 
 def logger(logfile, context, e=None):
     timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     entry = f"{timestamp} | {context}"
     if e is not None:
         entry += f" | {type(e).__name__}: {e}"
-    logfile.write(entry)
+    logfile.write(entry + "\n")
+
+
+print("Scraping from Google Classroom, this might take a few minutes....")
 
 types_assignment = []
 try:
@@ -96,12 +118,14 @@ for tab in tabs:
                     count+=1
                 except Exception as e:
                     logger(logs, "Error writing data...", e)
-    data.write("\n$\n")
+    data.write("\n\n$\n\n")
     #delimiter for data parsing
     data.flush()
     logs.flush()
 
 logger(logs, f"Total lines scraped: {count} \n")
+print("Data and logs stored in data.txt and logs.txt")
+
 data.close()
 logs.close()
 driver.quit()

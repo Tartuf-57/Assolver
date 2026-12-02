@@ -19,4 +19,14 @@ pip install -r requirements.txt
 git clone https://github.com/Tartuf-57/Assolver.git
 ```
 
+## How to run it:
+### Login once to create a chrome profile
+```bash
+python scraper.py --login
+```
+### Run it using
+```bash
+python scraper.py
+``` 
+
 
