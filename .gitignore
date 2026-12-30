@@ -1,4 +1,8 @@
 .venv
+.gitignore
 chrome_profile
-data.txt
+data.csv
+last_newly_added.csv
 log.txt
+old_scraper.py
+/downloads/
